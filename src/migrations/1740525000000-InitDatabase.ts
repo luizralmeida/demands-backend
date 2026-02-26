@@ -1,44 +1,26 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class InitDatabase1740525000000 implements MigrationInterface {
-    public async up(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.startTransaction();
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await this.createCompaniesTable(queryRunner);
+    await this.createRequestersTable(queryRunner);
+    await this.createDemandsTable(queryRunner);
+    await this.createRequesterDemandsTable(queryRunner);
+    await this.createCommentsTable(queryRunner);
+    await this.createAttachmentsTable(queryRunner);
+  }
 
-        try {
-            await this.createCompaniesTable(queryRunner);
-            await this.createRequestersTable(queryRunner);
-            await this.createDemandsTable(queryRunner);
-            await this.createRequesterDemandsTable(queryRunner);
-            await this.createCommentsTable(queryRunner);
-            await this.createAttachmentsTable(queryRunner);
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`DROP TABLE IF EXISTS attachments`);
+    await queryRunner.query(`DROP TABLE IF EXISTS comments`);
+    await queryRunner.query(`DROP TABLE IF EXISTS requester_demands`);
+    await queryRunner.query(`DROP TABLE IF EXISTS demands`);
+    await queryRunner.query(`DROP TABLE IF EXISTS requesters`);
+    await queryRunner.query(`DROP TABLE IF EXISTS companies`);
+  }
 
-            await queryRunner.commitTransaction();
-        } catch (error) {
-            await queryRunner.rollbackTransaction();
-            throw error;
-        }
-    }
-
-    public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.startTransaction();
-
-        try {
-            await queryRunner.query(`DROP TABLE IF EXISTS attachments`);
-            await queryRunner.query(`DROP TABLE IF EXISTS comments`);
-            await queryRunner.query(`DROP TABLE IF EXISTS requester_demands`);
-            await queryRunner.query(`DROP TABLE IF EXISTS demands`);
-            await queryRunner.query(`DROP TABLE IF EXISTS requesters`);
-            await queryRunner.query(`DROP TABLE IF EXISTS companies`);
-
-            await queryRunner.commitTransaction();
-        } catch (error) {
-            await queryRunner.rollbackTransaction();
-            throw error;
-        }
-    }
-
-    private async createCompaniesTable(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  private async createCompaniesTable(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS companies (
         id INT UNSIGNED NOT NULL AUTO_INCREMENT,
         name VARCHAR(150) NOT NULL,
@@ -47,10 +29,10 @@ export class InitDatabase1740525000000 implements MigrationInterface {
         PRIMARY KEY (id)
       ) ENGINE=InnoDB
     `);
-    }
+  }
 
-    private async createRequestersTable(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  private async createRequestersTable(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS requesters (
         id INT UNSIGNED NOT NULL AUTO_INCREMENT,
         company_id INT UNSIGNED NOT NULL,
@@ -64,10 +46,10 @@ export class InitDatabase1740525000000 implements MigrationInterface {
           REFERENCES companies (id) ON DELETE RESTRICT
       ) ENGINE=InnoDB
     `);
-    }
+  }
 
-    private async createDemandsTable(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  private async createDemandsTable(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS demands (
         id INT UNSIGNED NOT NULL AUTO_INCREMENT,
         title VARCHAR(150) NOT NULL,
@@ -81,10 +63,10 @@ export class InitDatabase1740525000000 implements MigrationInterface {
         INDEX idx_demand_status (status)
       ) ENGINE=InnoDB
     `);
-    }
+  }
 
-    private async createRequesterDemandsTable(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  private async createRequesterDemandsTable(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS requester_demands (
         requester_id INT UNSIGNED NOT NULL,
         demand_id INT UNSIGNED NOT NULL,
@@ -97,10 +79,10 @@ export class InitDatabase1740525000000 implements MigrationInterface {
           REFERENCES demands (id) ON DELETE CASCADE
       ) ENGINE=InnoDB
     `);
-    }
+  }
 
-    private async createCommentsTable(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  private async createCommentsTable(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS comments (
         id INT UNSIGNED NOT NULL AUTO_INCREMENT,
         requester_id INT UNSIGNED NOT NULL,
@@ -115,10 +97,10 @@ export class InitDatabase1740525000000 implements MigrationInterface {
           ON DELETE CASCADE
       ) ENGINE=InnoDB
     `);
-    }
+  }
 
-    private async createAttachmentsTable(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  private async createAttachmentsTable(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
       CREATE TABLE IF NOT EXISTS attachments (
         id INT UNSIGNED NOT NULL AUTO_INCREMENT,
         original_name VARCHAR(255) NOT NULL,
@@ -132,5 +114,5 @@ export class InitDatabase1740525000000 implements MigrationInterface {
         INDEX idx_attachment_origin (origin_type, origin_id)
       ) ENGINE=InnoDB
     `);
-    }
+  }
 }
