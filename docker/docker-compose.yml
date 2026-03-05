@@ -1,24 +1,23 @@
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: demands-mysql
+  postgres:
+    image: postgres:16.2-alpine3.18
+    container_name: demands-postgres
     restart: unless-stopped
     ports:
-      - '3306:3306'
+      - '5432:5432'
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: demands_db
-      MYSQL_USER: demands
-      MYSQL_PASSWORD: demands123
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: demands_db
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      test: ['CMD-SHELL', 'pg_isready -U root -d demands_db']
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 30s
 
 volumes:
-  mysql_data:
+  postgres_data:
     driver: local
